@@ -1,0 +1,21 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import { logTypeSchema, type LogType } from "./log-type.js";
+
+export type LogConfigurationForChannel = {
+  /** The log types. */
+  logTypes?: LogType[];
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const logConfigurationForChannelSchema: Schema<LogConfigurationForChannel> =
+  s.object<LogConfigurationForChannel>(
+    {
+      logTypes: s.optional(s.array(s.lazy(() => logTypeSchema))),
+      _keysMap: {
+        logTypes: "LogTypes",
+      },
+    },
+    { additionalProperties: s.json() },
+  );

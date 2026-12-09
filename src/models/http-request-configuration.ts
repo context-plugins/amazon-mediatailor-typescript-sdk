@@ -1,0 +1,79 @@
+import * as s from "../core/validation/index.js";
+import type { JsonValue, Schema } from "../core/validation/schema.js";
+import {
+  httpRequestCacheConfigurationSchema,
+  type HttpRequestCacheConfiguration,
+} from "./http-request-cache-configuration.js";
+import {
+  methodTypeHttpRequestConfigurationSchema,
+  type MethodTypeHttpRequestConfiguration,
+} from "./method-type-http-request-configuration.js";
+
+export type HttpRequestConfiguration = {
+  /**
+   * The expression language used to evaluate expressions in the function configuration. Set this to
+   * JSONata.
+   *
+   * @default "JSONATA"
+   */
+  runtime?: "JSONATA";
+  /**
+   * A map of output bindings. Each key is a namespaced output path (such as
+   * player_params.device_type or temp.identity), and each value is an expression that MediaTailor
+   * evaluates at runtime. Output expressions in an HTTP_REQUEST function can reference the response
+   * object returned by the HTTP call. For more information about expression syntax, see JSONata
+   * expression reference in the MediaTailor User Guide.
+   */
+  output?: Record<string, string>;
+  /** The HTTP method for the request. Valid values: GET and POST. */
+  methodType: MethodTypeHttpRequestConfiguration;
+  /**
+   * The maximum time, in milliseconds, that MediaTailor waits for a response from the external
+   * service. If the call exceeds this timeout, MediaTailor sets the response status code to null
+   * and proceeds with output expression evaluation. Valid values: 100 to 2000.
+   */
+  requestTimeoutMilliseconds: number;
+  /**
+   * An expression that evaluates to the request URL. Use {%...%} delimiters for dynamic
+   * expressions. The maximum length after evaluation is 2,048 characters.
+   */
+  url: string;
+  /**
+   * An expression that evaluates to the request body. Used with POST requests. The maximum size
+   * after evaluation is 64 KB.
+   */
+  body?: string;
+  /**
+   * A map of HTTP header names to expression values. MediaTailor evaluates each header value
+   * expression at runtime and includes the result in the outbound HTTP request. Maximum 50 headers.
+   */
+  headers?: Record<string, string>;
+  cache?: HttpRequestCacheConfiguration;
+  /** Properties the service sent or accepts beyond those declared. */
+  additionalProperties?: Record<string, JsonValue>;
+};
+
+export const httpRequestConfigurationSchema: Schema<HttpRequestConfiguration> =
+  s.object<HttpRequestConfiguration>(
+    {
+      runtime: s.defaulted(s.literal("JSONATA"), "JSONATA"),
+      output: s.optional(s.record(s.string(), s.string())),
+      methodType: methodTypeHttpRequestConfigurationSchema,
+      requestTimeoutMilliseconds: s.int(),
+      url: s.string(),
+      body: s.optional(s.string()),
+      headers: s.optional(s.record(s.string(), s.string())),
+      cache: s.optional(s.lazy(() => httpRequestCacheConfigurationSchema)),
+      _keysMap: {
+        runtime: "Runtime",
+        output: "Output",
+        methodType: "MethodType",
+        requestTimeoutMilliseconds: "RequestTimeoutMilliseconds",
+        url: "Url",
+        body: "Body",
+        headers: "Headers",
+        cache: "Cache",
+      },
+    },
+    { additionalProperties: s.json() },
+  );
